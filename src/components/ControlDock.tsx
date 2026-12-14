@@ -606,11 +606,18 @@ export function ControlDock({
                   <button
                     type="button"
                     className={`logo-toggle-btn ${config.showCenterLogo ? 'is-active' : ''}`}
-                    onClick={() => onUpdate('showCenterLogo', !config.showCenterLogo)}
+                    onClick={() => {
+                      const next = !config.showCenterLogo;
+                      onUpdate('showCenterLogo', next);
+                      if (next) {
+                        onUpdate('lightOn', false);
+                        onUpdate('lightShape', 'none');
+                      }
+                    }}
                     aria-label={config.showCenterLogo ? 'Rimuovi logo Vortice' : 'Metti logo Vortice'}
                     title={config.showCenterLogo ? 'Logo Vortice ON' : 'Logo Vortice OFF'}
                   >
-                    <img src="/vortice-logo.jpg" alt="Vortice" className="logo-thumb" />
+                    <img src="/vortice-logo.png" alt="Vortice" className="logo-thumb" />
                   </button>
                 </div>
               </div>

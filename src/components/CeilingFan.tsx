@@ -485,7 +485,7 @@ function CenterLogoMedallion({
   useEffect(() => {
     let active = true;
     const loader = new THREE.TextureLoader();
-    loader.load('/vortice-logo.jpg', (tex) => {
+    loader.load('/vortice-logo.png', (tex) => {
       if (!active) {
         tex.dispose();
         return;
@@ -547,7 +547,7 @@ function CenterLogoMedallion({
         ) : (
           <meshStandardMaterial
             key="vortice-logo-fallback"
-            color="#007a3d"
+            color="#ffffff"
             roughness={0.35}
             side={THREE.DoubleSide}
           />

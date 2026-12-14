@@ -676,8 +676,8 @@ body,
 .logo-toggle-btn.is-active {
   opacity: 1;
   filter: none;
-  border-color: #007a3d;
-  box-shadow: 0 0 0 2px rgba(0, 122, 61, 0.25);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 
 .logo-thumb {
