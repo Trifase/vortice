@@ -1,0 +1,7 @@
+services:
+  vortice:
+    build: .
+    container_name: vortice
+    ports:
+      - "8066:80"
+    restart: unless-stopped
