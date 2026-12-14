@@ -508,22 +508,22 @@ function CenterLogoMedallion({
 
   const yPos =
     lightShape === 'dome'
-      ? -0.066
+      ? -0.072
       : lightShape === 'star'
-      ? -0.048
+      ? -0.052
       : lightShape === 'spotlight'
-      ? -0.025
+      ? -0.028
       : lightShape === 'ring'
-      ? -0.022
-      : -0.023;
+      ? -0.025
+      : -0.026;
 
-  const radius = lightShape === 'dome' || lightShape === 'star' ? 0.052 : 0.066;
+  const radius = lightShape === 'dome' || lightShape === 'star' ? 0.058 : 0.074;
 
   return (
     <group position={[0, yPos, 0]}>
-      {/* Thin metallic bezel around the circular emblem */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
-        <torusGeometry args={[radius + 0.004, 0.005, 12, 32]} />
+      {/* Thin metallic backing disc + bezel */}
+      <mesh position={[0, 0.005, 0]}>
+        <cylinderGeometry args={[radius + 0.006, radius + 0.006, 0.008, 36]} />
         <meshStandardMaterial
           color={finish.color}
           metalness={finish.metalness}
@@ -531,14 +531,27 @@ function CenterLogoMedallion({
         />
       </mesh>
       {/* Crisp circular Vortice logo facing straight down */}
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <circleGeometry args={[radius, 36]} />
-        <meshStandardMaterial
-          map={logoTex}
-          color={logoTex ? '#ffffff' : '#007a3d'}
-          roughness={0.35}
-          metalness={0.05}
-        />
+        {logoTex ? (
+          <meshStandardMaterial
+            key="vortice-logo-loaded"
+            map={logoTex}
+            emissiveMap={logoTex}
+            emissive="#ffffff"
+            emissiveIntensity={0.32}
+            roughness={0.35}
+            metalness={0.05}
+            side={THREE.DoubleSide}
+          />
+        ) : (
+          <meshStandardMaterial
+            key="vortice-logo-fallback"
+            color="#007a3d"
+            roughness={0.35}
+            side={THREE.DoubleSide}
+          />
+        )}
       </mesh>
     </group>
   );
