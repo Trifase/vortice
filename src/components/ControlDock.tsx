@@ -15,6 +15,7 @@ import {
   Power,
   RotateCcw,
   RotateCw,
+  SlidersVertical,
   Snowflake,
   Sparkles,
   Star,
@@ -43,7 +44,9 @@ export type DockTab = 'speed' | 'light' | 'blades' | 'height' | 'room' | null;
 interface ControlDockProps {
   config: FanConfig;
   activeTab: DockTab;
+  wallPanelOpen: boolean;
   onSelectTab: (tab: DockTab) => void;
+  onToggleWallPanel: () => void;
   onUpdate: <K extends keyof FanConfig>(key: K, value: FanConfig[K]) => void;
   onTogglePower: () => void;
   onToggleLight: () => void;
@@ -211,7 +214,9 @@ function RoomPresetIcon({ preset }: { preset: RoomPreset }) {
 export function ControlDock({
   config,
   activeTab,
+  wallPanelOpen,
   onSelectTab,
+  onToggleWallPanel,
   onUpdate,
   onTogglePower,
   onToggleLight,
@@ -265,6 +270,16 @@ export function ControlDock({
         </div>
 
         <div className="quick-toggles">
+          <button
+            type="button"
+            className={`circle-btn ${wallPanelOpen ? 'is-panel-open' : ''}`}
+            onClick={onToggleWallPanel}
+            aria-label={wallPanelOpen ? 'Chiudi pannello a muro' : 'Apri pannello a muro'}
+            title="Pannello a muro"
+          >
+            <SlidersVertical size={22} strokeWidth={2.4} />
+          </button>
+
           <button
             type="button"
             className={`circle-btn ${isNight ? 'btn-night-active' : 'btn-day-active'}`}
@@ -537,7 +552,7 @@ export function ControlDock({
                   ))}
                 </div>
 
-                <div className="finish-row" role="group" aria-label="Finitura motore">
+                <div className="finish-row" role="group" aria-label="Finitura motore e catenelle">
                   {BODY_FINISHES.map((f) => (
                     <button
                       key={f.id}
@@ -549,6 +564,37 @@ export function ControlDock({
                       title={f.label}
                     />
                   ))}
+
+                  <div className="finish-sep" aria-hidden="true" />
+
+                  <button
+                    type="button"
+                    className={`chain-toggle-btn ${config.showPullChains ? 'is-active' : ''}`}
+                    onClick={() => onUpdate('showPullChains', !config.showPullChains)}
+                    aria-label={config.showPullChains ? 'Nascondi catenelle' : 'Mostra catenelle'}
+                    title={config.showPullChains ? 'Catenelle ON' : 'Catenelle OFF'}
+                  >
+                    <svg viewBox="0 0 32 32" className="chain-svg" aria-hidden="true">
+                      <circle cx="11" cy="6" r="2" fill="currentColor" />
+                      <circle cx="11" cy="11" r="2" fill="currentColor" />
+                      <circle cx="11" cy="16" r="2" fill="currentColor" />
+                      <rect x="8.5" y="19" width="5" height="8" rx="2" fill="currentColor" />
+                      <circle cx="21" cy="6" r="2" fill="currentColor" />
+                      <circle cx="21" cy="11" r="2" fill="currentColor" />
+                      <circle cx="21" cy="18" r="3.5" fill="currentColor" />
+                      {!config.showPullChains && (
+                        <line
+                          x1="5"
+                          y1="27"
+                          x2="27"
+                          y2="5"
+                          stroke="currentColor"
+                          strokeWidth="2.8"
+                          strokeLinecap="round"
+                        />
+                      )}
+                    </svg>
+                  </button>
                 </div>
               </div>
             )}

@@ -704,27 +704,29 @@ export function CeilingFan({
           />
         </group>
 
-        {/* Two Interactive 3D Pull Chains */}
-        <group position={[0, -0.125, 0]}>
-          <PullChain
-            xOffset={-0.075}
-            length={0.28}
-            metalColor={finish.color}
-            fobColor="#45a3e5"
-            fobType="fan"
-            onPull={onPullFanChain}
-            swayRef={swayMagnitudeRef}
-          />
-          <PullChain
-            xOffset={0.075}
-            length={0.22}
-            metalColor={finish.color}
-            fobColor="#f6c33b"
-            fobType="light"
-            onPull={onPullLightChain}
-            swayRef={swayMagnitudeRef}
-          />
-        </group>
+        {/* Two Interactive 3D Pull Chains (optional) */}
+        {config.showPullChains && (
+          <group position={[0, -0.125, 0]}>
+            <PullChain
+              xOffset={-0.075}
+              length={0.28}
+              metalColor={finish.color}
+              fobColor="#45a3e5"
+              fobType="fan"
+              onPull={onPullFanChain}
+              swayRef={swayMagnitudeRef}
+            />
+            <PullChain
+              xOffset={0.075}
+              length={0.22}
+              metalColor={finish.color}
+              fobColor="#f6c33b"
+              fobType="light"
+              onPull={onPullLightChain}
+              swayRef={swayMagnitudeRef}
+            />
+          </group>
+        )}
       </group>
     </group>
   );

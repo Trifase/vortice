@@ -25,6 +25,7 @@ export interface FanConfig {
   bladeColor: string; // hex or 'rainbow'
   bodyFinish: BodyFinish;
   bodyStyle: BodyStyle;
+  showPullChains: boolean;
   downrodLength: number; // 0.18 to 1.15 meters
   lightOn: boolean;
   lightShape: LightShape;
@@ -48,6 +49,7 @@ export const INITIAL_FAN_CONFIG: FanConfig = {
   bladeColor: '#c4834e',
   bodyFinish: 'warm-brass',
   bodyStyle: 'classic',
+  showPullChains: true,
   downrodLength: 0.42,
   lightOn: true,
   lightShape: 'dome',

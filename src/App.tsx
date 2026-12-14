@@ -6,11 +6,13 @@ import {
 } from './types/fan';
 import { FanScene } from './components/FanScene';
 import { ControlDock, type DockTab } from './components/ControlDock';
+import { WallController } from './components/WallController';
 import { fanAudio } from './audio/fanAudio';
 
 export function App() {
   const [config, setConfig] = useState<FanConfig>(INITIAL_FAN_CONFIG);
   const [activeTab, setActiveTab] = useState<DockTab>(null);
+  const [wallPanelOpen, setWallPanelOpen] = useState(false);
   const [cameraTrigger, setCameraTrigger] = useState(0);
 
   useEffect(() => {
@@ -95,15 +97,33 @@ export function App() {
       <ControlDock
         config={config}
         activeTab={activeTab}
+        wallPanelOpen={wallPanelOpen}
         onSelectTab={(tab) => {
           fanAudio.playSoftPop(tab ? 560 : 440);
           setActiveTab(tab);
+        }}
+        onToggleWallPanel={() => {
+          fanAudio.playChainClick();
+          setWallPanelOpen((open) => !open);
         }}
         onUpdate={handleUpdate}
         onTogglePower={handleTogglePower}
         onToggleLight={handleToggleLight}
         onSelectCamera={handleSelectCamera}
       />
+
+      {wallPanelOpen && (
+        <WallController
+          config={config}
+          onUpdate={handleUpdate}
+          onTogglePower={handleTogglePower}
+          onToggleLight={handleToggleLight}
+          onClose={() => {
+            fanAudio.playSoftPop(440);
+            setWallPanelOpen(false);
+          }}
+        />
+      )}
     </main>
   );
 }
