@@ -2,6 +2,8 @@ import {
   ArrowUpDown,
   BedDouble,
   Box,
+  Circle,
+  CircleOff,
   Compass,
   DoorOpen,
   Eye,
@@ -15,6 +17,7 @@ import {
   RotateCw,
   Snowflake,
   Sparkles,
+  Star,
   Sun,
   Trees,
   Volume2,
@@ -28,8 +31,10 @@ import {
   LIGHT_COLORS,
   type BladeCount,
   type BladeShape,
+  type BodyStyle,
   type CameraPreset,
   type FanConfig,
+  type LightShape,
   type RoomPreset,
 } from '../types/fan';
 
@@ -109,6 +114,86 @@ const ROOM_PRESETS: { id: RoomPreset; label: string }[] = [
   { id: 'infinite', label: 'Infinita' },
   { id: 'veranda', label: 'Veranda' },
 ];
+
+const BODY_STYLES: { id: BodyStyle; label: string }[] = [
+  { id: 'classic', label: 'Classico' },
+  { id: 'modern', label: 'Moderno' },
+  { id: 'vintage', label: 'Vintage' },
+  { id: 'industrial', label: 'Industriale' },
+];
+
+const LIGHT_SHAPES: { id: LightShape; label: string }[] = [
+  { id: 'dome', label: 'Cupola' },
+  { id: 'ring', label: 'Anello' },
+  { id: 'spotlight', label: 'Faretti' },
+  { id: 'star', label: 'Stella' },
+  { id: 'none', label: 'Nessuna' },
+];
+
+function BodyStyleIcon({ style }: { style: BodyStyle }) {
+  switch (style) {
+    case 'classic':
+      return (
+        <svg viewBox="0 0 48 32" className="body-svg" aria-hidden="true">
+          <rect x="21" y="2" width="6" height="6" rx="1" fill="currentColor" />
+          <rect x="8" y="8" width="32" height="15" rx="4" fill="currentColor" />
+          <rect x="14" y="23" width="20" height="6" rx="3" fill="currentColor" opacity="0.7" />
+        </svg>
+      );
+    case 'modern':
+      return (
+        <svg viewBox="0 0 48 32" className="body-svg" aria-hidden="true">
+          <rect x="21" y="3" width="6" height="7" rx="1" fill="currentColor" />
+          <ellipse cx="24" cy="17" rx="20" ry="7.5" fill="currentColor" />
+          <rect x="16" y="24" width="16" height="4" rx="2" fill="currentColor" opacity="0.7" />
+        </svg>
+      );
+    case 'vintage':
+      return (
+        <svg viewBox="0 0 48 32" className="body-svg" aria-hidden="true">
+          <path d="M21 2 H27 L29 8 H19 Z" fill="currentColor" />
+          <path d="M10 14 C10 8 38 8 38 14 C38 22 33 24 31 27 H17 C15 24 10 22 10 14 Z" fill="currentColor" />
+          <rect x="9" y="13" width="30" height="3" rx="1.5" fill="currentColor" opacity="0.55" />
+        </svg>
+      );
+    case 'industrial':
+      return (
+        <svg viewBox="0 0 48 32" className="body-svg" aria-hidden="true">
+          <rect x="20" y="2" width="8" height="5" fill="currentColor" />
+          <rect x="8" y="7" width="32" height="3" rx="1" fill="currentColor" />
+          <rect x="11" y="10" width="26" height="14" fill="currentColor" opacity="0.85" />
+          <path d="M15 11 V23 M20 11 V23 M28 11 V23 M33 11 V23" stroke="var(--surface-strong)" strokeWidth="2" />
+          <rect x="10" y="24" width="28" height="4" rx="1" fill="currentColor" />
+        </svg>
+      );
+  }
+}
+
+function LightShapeIcon({ shape }: { shape: LightShape }) {
+  switch (shape) {
+    case 'dome':
+      return (
+        <svg viewBox="0 0 36 28" className="light-svg" aria-hidden="true">
+          <rect x="6" y="7" width="24" height="3.5" rx="1.5" fill="currentColor" />
+          <path d="M8 10.5 A10 10 0 0 0 28 10.5 Z" fill="currentColor" />
+        </svg>
+      );
+    case 'ring':
+      return <Circle size={22} strokeWidth={3} />;
+    case 'spotlight':
+      return (
+        <svg viewBox="0 0 36 28" className="light-svg" aria-hidden="true">
+          <circle cx="9" cy="18" r="4.5" fill="currentColor" />
+          <circle cx="18" cy="10" r="4.5" fill="currentColor" />
+          <circle cx="27" cy="18" r="4.5" fill="currentColor" />
+        </svg>
+      );
+    case 'star':
+      return <Star size={22} strokeWidth={2.4} fill="currentColor" />;
+    case 'none':
+      return <CircleOff size={21} strokeWidth={2.4} />;
+  }
+}
 
 function RoomPresetIcon({ preset }: { preset: RoomPreset }) {
   switch (preset) {
@@ -306,6 +391,26 @@ export function ControlDock({
                   </div>
                 </div>
 
+                <div className="light-shapes-row" role="group" aria-label="Forma luce LED">
+                  {LIGHT_SHAPES.map((ls) => (
+                    <button
+                      key={ls.id}
+                      type="button"
+                      className={`style-pill ${config.lightShape === ls.id ? 'is-selected' : ''}`}
+                      onClick={() => {
+                        onUpdate('lightShape', ls.id);
+                        if (ls.id !== 'none' && !config.lightOn) {
+                          onUpdate('lightOn', true);
+                        }
+                      }}
+                      aria-label={ls.label}
+                      title={ls.label}
+                    >
+                      <LightShapeIcon shape={ls.id} />
+                    </button>
+                  ))}
+                </div>
+
                 <div className="swatch-row" role="group" aria-label="Colore LED">
                   {LIGHT_COLORS.map((c) => {
                     const selected = config.lightColor === c.color;
@@ -415,6 +520,21 @@ export function ControlDock({
                     <span className="hm-rod hm-rod-long" />
                     <span className="hm-fan" />
                   </div>
+                </div>
+
+                <div className="body-styles-row" role="group" aria-label="Forma corpo motore">
+                  {BODY_STYLES.map((bs) => (
+                    <button
+                      key={bs.id}
+                      type="button"
+                      className={`style-pill ${config.bodyStyle === bs.id ? 'is-selected' : ''}`}
+                      onClick={() => onUpdate('bodyStyle', bs.id)}
+                      aria-label={bs.label}
+                      title={bs.label}
+                    >
+                      <BodyStyleIcon style={bs.id} />
+                    </button>
+                  ))}
                 </div>
 
                 <div className="finish-row" role="group" aria-label="Finitura motore">

@@ -6,6 +6,10 @@ export type FanDirection = 'summer' | 'winter';
 
 export type BodyFinish = 'brushed-steel' | 'warm-brass' | 'matte-white' | 'matte-black';
 
+export type BodyStyle = 'classic' | 'modern' | 'vintage' | 'industrial';
+
+export type LightShape = 'dome' | 'ring' | 'spotlight' | 'star' | 'none';
+
 export type CameraPreset = 'room' | 'underneath' | 'closeup' | 'side';
 
 export type DayMode = 'day' | 'night';
@@ -20,8 +24,10 @@ export interface FanConfig {
   bladeShape: BladeShape;
   bladeColor: string; // hex or 'rainbow'
   bodyFinish: BodyFinish;
+  bodyStyle: BodyStyle;
   downrodLength: number; // 0.18 to 1.15 meters
   lightOn: boolean;
+  lightShape: LightShape;
   lightColor: string; // hex or 'rgb'
   lightBrightness: number; // 0.4 to 1.4
   dayMode: DayMode;
@@ -41,8 +47,10 @@ export const INITIAL_FAN_CONFIG: FanConfig = {
   bladeShape: 'classic',
   bladeColor: '#c4834e',
   bodyFinish: 'warm-brass',
+  bodyStyle: 'classic',
   downrodLength: 0.42,
   lightOn: true,
+  lightShape: 'dome',
   lightColor: '#fff2cc',
   lightBrightness: 1.0,
   dayMode: 'day',

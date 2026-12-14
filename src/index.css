@@ -610,6 +610,50 @@ body,
   box-shadow: 0 0 0 3px var(--accent), 0 6px 14px rgba(0, 0, 0, 0.24);
 }
 
+/* Body Style & Light Shape Icon Pickers */
+.body-styles-row,
+.light-shapes-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.style-pill {
+  flex: 1;
+  max-width: 82px;
+  height: 48px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  background: var(--surface-btn);
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.12s ease, background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.style-pill:active {
+  transform: scale(0.92);
+}
+
+.style-pill.is-selected {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.body-svg {
+  width: 36px;
+  height: 24px;
+}
+
+.light-svg {
+  width: 28px;
+  height: 22px;
+}
+
 /* Room Preset Tray */
 .tray-rooms {
   flex-direction: row;

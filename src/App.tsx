@@ -39,7 +39,12 @@ export function App() {
 
   const handleToggleLight = useCallback(() => {
     fanAudio.playChainClick();
-    setConfig((prev) => ({ ...prev, lightOn: !prev.lightOn }));
+    setConfig((prev) => {
+      if (!prev.lightOn && prev.lightShape === 'none') {
+        return { ...prev, lightOn: true, lightShape: 'dome' };
+      }
+      return { ...prev, lightOn: !prev.lightOn };
+    });
   }, []);
 
   // Tapping the 3D fan pull-chain cycles Off -> 1 -> 2 -> 3 -> 4 -> 5 -> Off!
@@ -59,7 +64,12 @@ export function App() {
   // Tapping the 3D light pull-chain toggles the LED light
   const handlePullLightChain = useCallback(() => {
     fanAudio.playChainClick();
-    setConfig((prev) => ({ ...prev, lightOn: !prev.lightOn }));
+    setConfig((prev) => {
+      if (!prev.lightOn && prev.lightShape === 'none') {
+        return { ...prev, lightOn: true, lightShape: 'dome' };
+      }
+      return { ...prev, lightOn: !prev.lightOn };
+    });
   }, []);
 
   const handleSelectCamera = useCallback((preset: CameraPreset) => {

@@ -6,7 +6,9 @@ import {
   CEILING_Y,
   RAINBOW_BLADE_PALETTE,
   SPEED_RAD_PER_SEC,
+  type BodyStyle,
   type FanConfig,
+  type LightShape,
 } from '../types/fan';
 import { createBladeGeometry } from './bladeGeometry';
 
@@ -25,6 +27,35 @@ interface PullChainProps {
   fobType: 'fan' | 'light';
   onPull: () => void;
   swayRef: React.MutableRefObject<number>;
+}
+
+function createStarGeometry(): THREE.ExtrudeGeometry {
+  const shape = new THREE.Shape();
+  const spikes = 5;
+  const outerR = 0.155;
+  const innerR = 0.072;
+
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) shape.moveTo(x, y);
+    else shape.lineTo(x, y);
+  }
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.026,
+    bevelEnabled: true,
+    bevelThickness: 0.008,
+    bevelSize: 0.008,
+    bevelSegments: 3,
+  });
+  geo.rotateX(Math.PI / 2);
+  geo.translate(0, 0.013, 0);
+  geo.computeVertexNormals();
+  return geo;
 }
 
 function PullChain({
@@ -50,7 +81,6 @@ function PullChain({
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    // Spring physics for pull bounce
     const stiffness = 180;
     const damping = 12;
     const force = -stiffness * pullOffsetRef.current - damping * pullVelRef.current;
@@ -80,7 +110,6 @@ function PullChain({
   return (
     <group position={[xOffset, -0.02, 0.06]}>
       <group ref={groupRef}>
-        {/* Invisible larger hit target so kids can easily tap the pull chain on a tablet */}
         <mesh
           position={[0, -length * 0.55, 0]}
           onPointerDown={handlePointerDown}
@@ -91,19 +120,13 @@ function PullChain({
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
 
-        {/* Beaded chain */}
         {Array.from({ length: beadCount }).map((_, i) => (
           <mesh key={i} position={[0, -i * 0.018 - 0.01, 0]}>
             <sphereGeometry args={[0.0055, 8, 8]} />
-            <meshStandardMaterial
-              color={metalColor}
-              metalness={0.8}
-              roughness={0.25}
-            />
+            <meshStandardMaterial color={metalColor} metalness={0.8} roughness={0.25} />
           </mesh>
         ))}
 
-        {/* Decorative tactile fob at the bottom */}
         <group position={[0, -length - 0.025, 0]}>
           {fobType === 'fan' ? (
             <group>
@@ -117,15 +140,13 @@ function PullChain({
                   emissiveIntensity={hovered ? 0.35 : 0}
                 />
               </mesh>
-              {/* Small accent ring */}
-              <mesh position={[0, 0.022, 0]}>
+              <mesh position={[0, 0.022, 0]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.016, 0.004, 8, 16]} />
                 <meshStandardMaterial color={metalColor} metalness={0.85} roughness={0.2} />
               </mesh>
             </group>
           ) : (
             <group>
-              {/* Cute bulb-shaped fob for the light chain */}
               <mesh castShadow>
                 <sphereGeometry args={[0.024, 16, 16]} />
                 <meshStandardMaterial
@@ -148,6 +169,310 @@ function PullChain({
   );
 }
 
+function MotorHousing({
+  style,
+  finish,
+}: {
+  style: BodyStyle;
+  finish: { color: string; metalness: number; roughness: number };
+}) {
+  const matProps = {
+    color: finish.color,
+    metalness: finish.metalness,
+    roughness: finish.roughness,
+  };
+
+  switch (style) {
+    case 'modern':
+      // Sleek low-profile aerodynamic disc housing
+      return (
+        <group>
+          <mesh position={[0, 0.012, 0]} castShadow>
+            <cylinderGeometry args={[0.036, 0.055, 0.04, 24]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, -0.055, 0]} scale={[1, 0.44, 1]} castShadow receiveShadow>
+            <sphereGeometry args={[0.215, 36, 20]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* Flush matte accent groove */}
+          <mesh position={[0, -0.055, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.212, 0.005, 8, 40]} />
+            <meshStandardMaterial color="#1a1d24" roughness={0.65} metalness={0.25} />
+          </mesh>
+          <mesh position={[0, -0.115, 0]}>
+            <cylinderGeometry args={[0.13, 0.11, 0.036, 32]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+        </group>
+      );
+
+    case 'vintage':
+      // Ornate rounded bell/urn motor housing with decorative rings
+      return (
+        <group>
+          <mesh position={[0, 0.028, 0]} castShadow>
+            <cylinderGeometry args={[0.035, 0.075, 0.06, 24]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* Decorative upper beaded ring */}
+          <mesh position={[0, -0.004, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.14, 0.013, 12, 32]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* Bulged vintage urn body */}
+          <mesh position={[0, -0.055, 0]} scale={[1, 0.65, 1]} castShadow receiveShadow>
+            <sphereGeometry args={[0.195, 32, 20]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* Decorative filigree dark band */}
+          <mesh position={[0, -0.055, 0]}>
+            <cylinderGeometry args={[0.197, 0.197, 0.022, 32]} />
+            <meshStandardMaterial color="#231c15" roughness={0.6} metalness={0.4} />
+          </mesh>
+          {/* Lower ornate beaded collar */}
+          <mesh position={[0, -0.11, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.165, 0.014, 12, 32]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, -0.132, 0]} castShadow>
+            <cylinderGeometry args={[0.155, 0.12, 0.044, 32]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+        </group>
+      );
+
+    case 'industrial':
+      // Bold ribbed cylindrical motor with vertical cooling fins & hex bolts
+      return (
+        <group>
+          <mesh position={[0, 0.024, 0]} castShadow>
+            <cylinderGeometry args={[0.046, 0.046, 0.055, 8]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* Chunky core cylinder */}
+          <mesh position={[0, -0.058, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.165, 0.165, 0.13, 24]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          {/* 12 Vertical Cooling Fins around the drum */}
+          {Array.from({ length: 12 }).map((_, i) => {
+            const a = (i * Math.PI * 2) / 12;
+            return (
+              <mesh
+                key={i}
+                position={[Math.cos(a) * 0.174, -0.058, Math.sin(a) * 0.174]}
+                rotation={[0, -a, 0]}
+                castShadow
+              >
+                <boxGeometry args={[0.022, 0.115, 0.014]} />
+                <meshStandardMaterial color="#1d2129" roughness={0.5} metalness={0.5} />
+              </mesh>
+            );
+          })}
+          {/* Heavy top & bottom flange plates */}
+          <mesh position={[0, 0.008, 0]}>
+            <cylinderGeometry args={[0.185, 0.185, 0.016, 12]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, -0.125, 0]}>
+            <cylinderGeometry args={[0.175, 0.135, 0.036, 12]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+        </group>
+      );
+
+    case 'classic':
+    default:
+      return (
+        <group>
+          <mesh position={[0, 0.02, 0]} castShadow>
+            <cylinderGeometry args={[0.042, 0.058, 0.055, 24]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, -0.055, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[0.18, 0.185, 0.11, 36]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, 0.0, 0]}>
+            <cylinderGeometry args={[0.145, 0.18, 0.024, 36]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+          <mesh position={[0, -0.018, 0]}>
+            <cylinderGeometry args={[0.182, 0.182, 0.014, 36]} />
+            <meshStandardMaterial color="#1a1d24" roughness={0.7} metalness={0.3} />
+          </mesh>
+          <mesh position={[0, -0.125, 0]} castShadow>
+            <cylinderGeometry args={[0.155, 0.115, 0.042, 32]} />
+            <meshStandardMaterial {...matProps} />
+          </mesh>
+        </group>
+      );
+  }
+}
+
+function LightFixture({
+  shape,
+  finish,
+  emissiveMat,
+}: {
+  shape: LightShape;
+  finish: { color: string; metalness: number; roughness: number };
+  emissiveMat: THREE.MeshStandardMaterial;
+}) {
+  const starGeo = useMemo(() => createStarGeometry(), []);
+
+  useEffect(() => {
+    return () => {
+      starGeo.dispose();
+    };
+  }, [starGeo]);
+
+  if (shape === 'none') {
+    // Sleek closed bottom cap without light
+    return (
+      <mesh position={[0, -0.008, 0]}>
+        <cylinderGeometry args={[0.11, 0.08, 0.026, 28]} />
+        <meshStandardMaterial
+          color={finish.color}
+          metalness={finish.metalness}
+          roughness={finish.roughness}
+        />
+      </mesh>
+    );
+  }
+
+  if (shape === 'ring') {
+    // Modern floating glowing LED halo ring
+    return (
+      <group position={[0, -0.018, 0]}>
+        {/* Center decorative cap */}
+        <mesh position={[0, 0.01, 0]}>
+          <cylinderGeometry args={[0.095, 0.075, 0.024, 28]} />
+          <meshStandardMaterial
+            color={finish.color}
+            metalness={finish.metalness}
+            roughness={finish.roughness}
+          />
+        </mesh>
+        {/* 3 sleek radial struts holding the LED ring */}
+        {[0, 1, 2].map((i) => {
+          const a = (i * Math.PI * 2) / 3;
+          return (
+            <mesh
+              key={i}
+              position={[Math.cos(a) * 0.115, 0.004, Math.sin(a) * 0.115]}
+              rotation={[0, -a, 0]}
+            >
+              <boxGeometry args={[0.12, 0.01, 0.016]} />
+              <meshStandardMaterial
+                color={finish.color}
+                metalness={finish.metalness}
+                roughness={finish.roughness}
+              />
+            </mesh>
+          );
+        })}
+        {/* Outer metal bezel ring */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.006, 0]}>
+          <torusGeometry args={[0.185, 0.014, 14, 48]} />
+          <meshStandardMaterial
+            color={finish.color}
+            metalness={finish.metalness}
+            roughness={finish.roughness}
+          />
+        </mesh>
+        {/* Glowing Frosted LED Ring */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.004, 0]} material={emissiveMat}>
+          <torusGeometry args={[0.185, 0.02, 16, 48]} />
+        </mesh>
+      </group>
+    );
+  }
+
+  if (shape === 'spotlight') {
+    // 3 angled mini spotlight heads radiating outward
+    return (
+      <group position={[0, -0.012, 0]}>
+        <mesh position={[0, 0.005, 0]}>
+          <cylinderGeometry args={[0.105, 0.085, 0.028, 24]} />
+          <meshStandardMaterial
+            color={finish.color}
+            metalness={finish.metalness}
+            roughness={finish.roughness}
+          />
+        </mesh>
+        {[0, 1, 2].map((i) => {
+          const a = (i * Math.PI * 2) / 3 + Math.PI / 6;
+          return (
+            <group key={i} rotation={[0, a, 0]}>
+              {/* Arm */}
+              <mesh position={[0.095, -0.015, 0]} rotation={[0, 0, -0.35]}>
+                <cylinderGeometry args={[0.009, 0.009, 0.1, 10]} />
+                <meshStandardMaterial
+                  color={finish.color}
+                  metalness={finish.metalness}
+                  roughness={finish.roughness}
+                />
+              </mesh>
+              {/* Lamp Bell Shade */}
+              <group position={[0.145, -0.055, 0]} rotation={[0, 0, -0.62]}>
+                <mesh castShadow>
+                  <cylinderGeometry args={[0.024, 0.054, 0.08, 20, 1, true]} />
+                  <meshStandardMaterial
+                    color={finish.color}
+                    metalness={finish.metalness}
+                    roughness={finish.roughness}
+                    side={THREE.DoubleSide}
+                  />
+                </mesh>
+                {/* Glowing LED Bulb inside shade */}
+                <mesh position={[0, -0.022, 0]} material={emissiveMat}>
+                  <sphereGeometry args={[0.036, 18, 14]} />
+                </mesh>
+              </group>
+            </group>
+          );
+        })}
+      </group>
+    );
+  }
+
+  if (shape === 'star') {
+    // Playful 3D glowing star LED fixture!
+    return (
+      <group position={[0, -0.02, 0]}>
+        <mesh position={[0, 0.012, 0]}>
+          <cylinderGeometry args={[0.095, 0.08, 0.02, 24]} />
+          <meshStandardMaterial
+            color={finish.color}
+            metalness={finish.metalness}
+            roughness={finish.roughness}
+          />
+        </mesh>
+        <mesh geometry={starGeo} position={[0, -0.012, 0]} material={emissiveMat} />
+      </group>
+    );
+  }
+
+  // Default: Classic frosted glass dome
+  return (
+    <group>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
+        <torusGeometry args={[0.112, 0.011, 14, 36]} />
+        <meshStandardMaterial
+          color={finish.color}
+          metalness={finish.metalness}
+          roughness={finish.roughness}
+        />
+      </mesh>
+      <mesh position={[0, -0.002, 0]} scale={[1, 0.56, 1]} material={emissiveMat}>
+        <sphereGeometry args={[0.11, 36, 22, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
+      </mesh>
+    </group>
+  );
+}
+
 export function CeilingFan({
   config,
   angularVelocityRef,
@@ -158,12 +483,31 @@ export function CeilingFan({
   const motorAssemblyRef = useRef<THREE.Group>(null);
   const downrodMeshRef = useRef<THREE.Mesh>(null);
   const pointLightRef = useRef<THREE.PointLight>(null);
-  const domeMatRef = useRef<THREE.MeshStandardMaterial>(null);
-  const haloMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const currentDownrodRef = useRef(config.downrodLength);
   const swayMagnitudeRef = useRef(0);
-  const liveColorRef = useRef(new THREE.Color(config.lightColor === 'rgb' ? '#ff6b6b' : config.lightColor));
+  const liveColorRef = useRef(
+    new THREE.Color(config.lightColor === 'rgb' ? '#ff6b6b' : config.lightColor)
+  );
+
+  // Shared emissive material updated every frame for all LED light shapes
+  const emissiveMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#fbfbf8',
+        roughness: 0.2,
+        metalness: 0.04,
+        emissive: new THREE.Color('#fff2cc'),
+        emissiveIntensity: 1.15,
+      }),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      emissiveMat.dispose();
+    };
+  }, [emissiveMat]);
 
   const finish = useMemo(
     () => BODY_FINISHES.find((f) => f.id === config.bodyFinish) ?? BODY_FINISHES[0],
@@ -190,7 +534,6 @@ export function CeilingFan({
       ? SPEED_RAD_PER_SEC[config.speed] * (config.direction === 'summer' ? 1 : -1)
       : 0;
 
-    // Spin-up is slightly snappier than coast-down, just like a real AC/DC ceiling fan
     const accelRate = Math.abs(targetSpeed) > Math.abs(angularVelocityRef.current) ? 2.1 : 1.05;
     angularVelocityRef.current = THREE.MathUtils.lerp(
       angularVelocityRef.current,
@@ -239,11 +582,11 @@ export function CeilingFan({
       liveColorRef.current.set(config.lightColor);
     }
 
-    const activeIntensity = config.lightOn ? config.lightBrightness : 0;
+    const isLightActive = config.lightOn && config.lightShape !== 'none';
+    const activeIntensity = isLightActive ? config.lightBrightness : 0;
 
     if (pointLightRef.current) {
       pointLightRef.current.color.copy(liveColorRef.current);
-      // Stronger room wash in night mode so the LED looks magical
       const multiplier = config.dayMode === 'night' ? 9.5 : 5.0;
       pointLightRef.current.intensity = THREE.MathUtils.lerp(
         pointLightRef.current.intensity,
@@ -252,23 +595,12 @@ export function CeilingFan({
       );
     }
 
-    if (domeMatRef.current) {
-      domeMatRef.current.emissive.copy(liveColorRef.current);
-      domeMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
-        domeMatRef.current.emissiveIntensity,
-        config.lightOn ? 1.15 * config.lightBrightness : 0,
-        1 - Math.exp(-12 * dt)
-      );
-    }
-
-    if (haloMatRef.current) {
-      haloMatRef.current.color.copy(liveColorRef.current);
-      haloMatRef.current.opacity = THREE.MathUtils.lerp(
-        haloMatRef.current.opacity,
-        config.lightOn ? (config.dayMode === 'night' ? 0.32 : 0.14) : 0,
-        1 - Math.exp(-10 * dt)
-      );
-    }
+    emissiveMat.emissive.copy(liveColorRef.current);
+    emissiveMat.emissiveIntensity = THREE.MathUtils.lerp(
+      emissiveMat.emissiveIntensity,
+      isLightActive ? 1.2 * config.lightBrightness : 0,
+      1 - Math.exp(-12 * dt)
+    );
   });
 
   const isWoodBlade = config.bladeColor === '#c4834e' || config.bladeColor === '#563623';
@@ -310,51 +642,7 @@ export function CeilingFan({
 
       {/* Motor Housing + Blades + Light Kit + Pull Chains */}
       <group ref={motorAssemblyRef} position={[0, -config.downrodLength, 0]}>
-        {/* Coupling collar */}
-        <mesh position={[0, 0.02, 0]} castShadow>
-          <cylinderGeometry args={[0.042, 0.058, 0.055, 24]} />
-          <meshStandardMaterial
-            color={finish.color}
-            metalness={finish.metalness}
-            roughness={finish.roughness}
-          />
-        </mesh>
-
-        {/* Main Motor Drum */}
-        <mesh position={[0, -0.055, 0]} castShadow receiveShadow>
-          <cylinderGeometry args={[0.18, 0.185, 0.11, 36]} />
-          <meshStandardMaterial
-            color={finish.color}
-            metalness={finish.metalness}
-            roughness={finish.roughness}
-          />
-        </mesh>
-
-        {/* Top bevel cap of motor */}
-        <mesh position={[0, 0.0, 0]}>
-          <cylinderGeometry args={[0.145, 0.18, 0.024, 36]} />
-          <meshStandardMaterial
-            color={finish.color}
-            metalness={finish.metalness}
-            roughness={finish.roughness}
-          />
-        </mesh>
-
-        {/* Decorative dark vent ring */}
-        <mesh position={[0, -0.018, 0]}>
-          <cylinderGeometry args={[0.182, 0.182, 0.014, 36]} />
-          <meshStandardMaterial color="#1a1d24" roughness={0.7} metalness={0.3} />
-        </mesh>
-
-        {/* Bottom Switch Housing */}
-        <mesh position={[0, -0.125, 0]} castShadow>
-          <cylinderGeometry args={[0.155, 0.115, 0.042, 32]} />
-          <meshStandardMaterial
-            color={finish.color}
-            metalness={finish.metalness}
-            roughness={finish.roughness}
-          />
-        </mesh>
+        <MotorHousing style={config.bodyStyle} finish={finish} />
 
         {/* Rotating Rotor Group (Blade Irons + Blades) */}
         <group ref={rotorRef} position={[0, -0.068, 0]}>
@@ -366,7 +654,6 @@ export function CeilingFan({
 
             return (
               <group key={idx} rotation={[0, angle, 0]}>
-                {/* Blade Iron / Bracket */}
                 <mesh position={[0.19, 0.008, 0]} castShadow>
                   <boxGeometry args={[0.13, 0.012, 0.065]} />
                   <meshStandardMaterial
@@ -376,7 +663,6 @@ export function CeilingFan({
                   />
                 </mesh>
 
-                {/* Cute mounting screws on the underside of the blade */}
                 <mesh position={[0.22, -0.008, 0.02]}>
                   <cylinderGeometry args={[0.006, 0.006, 0.01, 10]} />
                   <meshStandardMaterial color={finish.color} metalness={0.85} roughness={0.2} />
@@ -386,7 +672,6 @@ export function CeilingFan({
                   <meshStandardMaterial color={finish.color} metalness={0.85} roughness={0.2} />
                 </mesh>
 
-                {/* Pitched 3D Blade (12 degrees pitch for realistic aerodynamics) */}
                 <mesh
                   geometry={bladeGeo}
                   position={[0.165, 0.0, 0]}
@@ -405,57 +690,22 @@ export function CeilingFan({
           })}
         </group>
 
-        {/* Integrated Frosted LED Light Kit */}
+        {/* Integrated Customizable LED Light Kit */}
         <group position={[0, -0.145, 0]}>
-          {/* Metal trim ring flush around dome equator */}
-          <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
-            <torusGeometry args={[0.112, 0.011, 14, 36]} />
-            <meshStandardMaterial
-              color={finish.color}
-              metalness={finish.metalness}
-              roughness={finish.roughness}
-            />
-          </mesh>
-
-          {/* Frosted Glass LED Dome */}
-          <mesh position={[0, -0.002, 0]} scale={[1, 0.56, 1]}>
-            <sphereGeometry args={[0.11, 36, 22, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} />
-            <meshStandardMaterial
-              ref={domeMatRef}
-              color="#fbfbf8"
-              roughness={0.2}
-              metalness={0.04}
-              emissive={config.lightColor === 'rgb' ? '#ff6b6b' : config.lightColor}
-              emissiveIntensity={config.lightOn ? 1.15 : 0}
-            />
-          </mesh>
-
-          {/* Subtle inner glow core */}
-          <mesh position={[0, -0.025, 0]} scale={[1, 0.5, 1]}>
-            <sphereGeometry args={[0.125, 24, 16]} />
-            <meshBasicMaterial
-              ref={haloMatRef}
-              color={config.lightColor === 'rgb' ? '#ff6b6b' : config.lightColor}
-              transparent
-              opacity={config.lightOn ? 0.14 : 0}
-              depthWrite={false}
-              blending={THREE.AdditiveBlending}
-            />
-          </mesh>
+          <LightFixture shape={config.lightShape} finish={finish} emissiveMat={emissiveMat} />
 
           {/* Real room-illuminating LED PointLight */}
           <pointLight
             ref={pointLightRef}
             position={[0, -0.15, 0]}
-            intensity={config.lightOn ? 5 : 0}
+            intensity={config.lightOn && config.lightShape !== 'none' ? 5 : 0}
             distance={12}
             decay={1.55}
           />
         </group>
 
-        {/* Two Interactive 3D Pull Chains! */}
+        {/* Two Interactive 3D Pull Chains */}
         <group position={[0, -0.125, 0]}>
-          {/* Fan Speed Chain (Left - Blue/Teal fob) */}
           <PullChain
             xOffset={-0.075}
             length={0.28}
@@ -465,7 +715,6 @@ export function CeilingFan({
             onPull={onPullFanChain}
             swayRef={swayMagnitudeRef}
           />
-          {/* Light Toggle Chain (Right - Sunny Yellow bulb fob) */}
           <PullChain
             xOffset={0.075}
             length={0.22}
