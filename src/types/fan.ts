@@ -10,6 +10,8 @@ export type CameraPreset = 'room' | 'underneath' | 'closeup' | 'side';
 
 export type DayMode = 'day' | 'night';
 
+export type RoomPreset = 'bedroom' | 'empty' | 'infinite' | 'veranda';
+
 export interface FanConfig {
   power: boolean;
   speed: 1 | 2 | 3 | 4 | 5;
@@ -23,6 +25,7 @@ export interface FanConfig {
   lightColor: string; // hex or 'rgb'
   lightBrightness: number; // 0.4 to 1.4
   dayMode: DayMode;
+  roomPreset: RoomPreset;
   showWind: boolean;
   soundEnabled: boolean;
   cameraPreset: CameraPreset;
@@ -43,6 +46,7 @@ export const INITIAL_FAN_CONFIG: FanConfig = {
   lightColor: '#fff2cc',
   lightBrightness: 1.0,
   dayMode: 'day',
+  roomPreset: 'bedroom',
   showWind: true,
   soundEnabled: true,
   cameraPreset: 'room',

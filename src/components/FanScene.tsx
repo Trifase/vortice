@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { FanConfig } from '../types/fan';
 import { CeilingFan } from './CeilingFan';
-import { Bedroom } from './Bedroom';
+import { RoomEnvironment } from './Rooms';
 import { WindEffect } from './WindEffect';
 import { CameraRig } from './CameraRig';
 import { fanAudio } from '../audio/fanAudio';
@@ -117,11 +117,26 @@ export function FanScene({
         gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
         onPointerMissed={onCanvasTap}
       >
-        <color attach="background" args={[config.dayMode === 'night' ? '#0d1324' : '#e8dfd1']} />
+        <color
+          attach="background"
+          args={[
+            config.roomPreset === 'veranda'
+              ? config.dayMode === 'night'
+                ? '#0a1229'
+                : '#a9dcff'
+              : config.dayMode === 'night'
+              ? '#0d1428'
+              : '#e6dfd4',
+          ]}
+        />
 
         <SceneLightingAndAudio config={config} angularVelocityRef={angularVelocityRef} />
 
-        <Bedroom dayMode={config.dayMode} angularVelocityRef={angularVelocityRef} />
+        <RoomEnvironment
+          preset={config.roomPreset}
+          dayMode={config.dayMode}
+          angularVelocityRef={angularVelocityRef}
+        />
 
         <CeilingFan
           config={config}
@@ -141,6 +156,7 @@ export function FanScene({
           preset={config.cameraPreset}
           presetTrigger={cameraTrigger}
           downrodLength={config.downrodLength}
+          openSpace={config.roomPreset === 'infinite' || config.roomPreset === 'veranda'}
         />
       </Canvas>
     </div>

@@ -1,9 +1,13 @@
 import {
   ArrowUpDown,
+  BedDouble,
+  Box,
+  Compass,
+  DoorOpen,
   Eye,
   Fan,
   Gauge,
-  Home,
+  Infinity as InfinityIcon,
   Lightbulb,
   Moon,
   Power,
@@ -12,6 +16,7 @@ import {
   Snowflake,
   Sparkles,
   Sun,
+  Trees,
   Volume2,
   VolumeX,
   Wind,
@@ -25,9 +30,10 @@ import {
   type BladeShape,
   type CameraPreset,
   type FanConfig,
+  type RoomPreset,
 } from '../types/fan';
 
-export type DockTab = 'speed' | 'light' | 'blades' | 'height' | null;
+export type DockTab = 'speed' | 'light' | 'blades' | 'height' | 'room' | null;
 
 interface ControlDockProps {
   config: FanConfig;
@@ -97,6 +103,26 @@ const BLADE_SHAPES: { id: BladeShape; label: string }[] = [
 
 const SPEED_LEVELS: (1 | 2 | 3 | 4 | 5)[] = [1, 2, 3, 4, 5];
 
+const ROOM_PRESETS: { id: RoomPreset; label: string }[] = [
+  { id: 'bedroom', label: 'Cameretta' },
+  { id: 'empty', label: 'Vuota' },
+  { id: 'infinite', label: 'Infinita' },
+  { id: 'veranda', label: 'Veranda' },
+];
+
+function RoomPresetIcon({ preset }: { preset: RoomPreset }) {
+  switch (preset) {
+    case 'bedroom':
+      return <BedDouble size={26} strokeWidth={2.2} />;
+    case 'empty':
+      return <Box size={26} strokeWidth={2.2} />;
+    case 'infinite':
+      return <InfinityIcon size={26} strokeWidth={2.4} />;
+    case 'veranda':
+      return <Trees size={26} strokeWidth={2.2} />;
+  }
+}
+
 export function ControlDock({
   config,
   activeTab,
@@ -131,7 +157,7 @@ export function ControlDock({
             aria-label="Vista stanza"
             title="Stanza"
           >
-            <Home size={22} strokeWidth={2.4} />
+            <Compass size={22} strokeWidth={2.4} />
           </button>
           <button
             type="button"
@@ -406,6 +432,23 @@ export function ControlDock({
                 </div>
               </div>
             )}
+            {/* ROOM PRESET TRAY */}
+            {activeTab === 'room' && (
+              <div className="tray-body tray-rooms" role="group" aria-label="Scegli stanza">
+                {ROOM_PRESETS.map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className={`room-btn ${config.roomPreset === r.id ? 'is-selected' : ''}`}
+                    onClick={() => onUpdate('roomPreset', r.id)}
+                    aria-label={r.label}
+                  >
+                    <RoomPresetIcon preset={r.id} />
+                    <span className="room-label">{r.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
@@ -466,6 +509,15 @@ export function ControlDock({
             aria-label="Altezza e stile"
           >
             <ArrowUpDown size={26} strokeWidth={2.4} />
+          </button>
+
+          <button
+            type="button"
+            className={`dock-btn ${activeTab === 'room' ? 'is-open' : ''}`}
+            onClick={() => toggleTab('room')}
+            aria-label="Stanza"
+          >
+            <DoorOpen size={26} strokeWidth={2.4} />
           </button>
         </nav>
       </div>

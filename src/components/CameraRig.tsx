@@ -9,9 +9,10 @@ interface CameraRigProps {
   preset: CameraPreset;
   presetTrigger: number;
   downrodLength: number;
+  openSpace?: boolean;
 }
 
-export function CameraRig({ preset, presetTrigger, downrodLength }: CameraRigProps) {
+export function CameraRig({ preset, presetTrigger, downrodLength, openSpace = false }: CameraRigProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const { camera } = useThree();
   const isAnimatingRef = useRef(false);
@@ -68,7 +69,7 @@ export function CameraRig({ preset, presetTrigger, downrodLength }: CameraRigPro
       dampingFactor={0.08}
       enablePan={false}
       minDistance={1.05}
-      maxDistance={3.35}
+      maxDistance={openSpace ? 5.2 : 3.35}
       minPolarAngle={0.35}
       maxPolarAngle={Math.PI - 0.12}
       onStart={() => {
