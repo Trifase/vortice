@@ -473,6 +473,77 @@ function LightFixture({
   );
 }
 
+function CenterLogoMedallion({
+  lightShape,
+  finish,
+}: {
+  lightShape: LightShape;
+  finish: { color: string; metalness: number; roughness: number };
+}) {
+  const [logoTex, setLogoTex] = useState<THREE.Texture | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loader = new THREE.TextureLoader();
+    loader.load('/vortice-logo.jpg', (tex) => {
+      if (!active) {
+        tex.dispose();
+        return;
+      }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+      setLogoTex(tex);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      logoTex?.dispose();
+    };
+  }, [logoTex]);
+
+  const yPos =
+    lightShape === 'dome'
+      ? -0.066
+      : lightShape === 'star'
+      ? -0.048
+      : lightShape === 'spotlight'
+      ? -0.025
+      : lightShape === 'ring'
+      ? -0.022
+      : -0.023;
+
+  const radius = lightShape === 'dome' || lightShape === 'star' ? 0.052 : 0.066;
+
+  return (
+    <group position={[0, yPos, 0]}>
+      {/* Thin metallic bezel around the circular emblem */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
+        <torusGeometry args={[radius + 0.004, 0.005, 12, 32]} />
+        <meshStandardMaterial
+          color={finish.color}
+          metalness={finish.metalness}
+          roughness={finish.roughness}
+        />
+      </mesh>
+      {/* Crisp circular Vortice logo facing straight down */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[radius, 36]} />
+        <meshStandardMaterial
+          map={logoTex}
+          color={logoTex ? '#ffffff' : '#007a3d'}
+          roughness={0.35}
+          metalness={0.05}
+        />
+      </mesh>
+    </group>
+  );
+}
+
 export function CeilingFan({
   config,
   angularVelocityRef,
@@ -693,6 +764,10 @@ export function CeilingFan({
         {/* Integrated Customizable LED Light Kit */}
         <group position={[0, -0.145, 0]}>
           <LightFixture shape={config.lightShape} finish={finish} emissiveMat={emissiveMat} />
+
+          {config.showCenterLogo && (
+            <CenterLogoMedallion lightShape={config.lightShape} finish={finish} />
+          )}
 
           {/* Real room-illuminating LED PointLight */}
           <pointLight

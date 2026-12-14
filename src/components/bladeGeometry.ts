@@ -30,6 +30,21 @@ export function createBladeGeometry(shapeType: BladeShape): THREE.ExtrudeGeometr
       break;
     }
 
+    case 'rectangular': {
+      // Iconic straight-sided Nordik rectangular blade with crisp slightly rounded corners
+      const w = 0.072;
+      const len = 0.75;
+      const r = 0.014;
+      shape.moveTo(0.0, -w);
+      shape.lineTo(len - r, -w);
+      shape.quadraticCurveTo(len, -w, len, -w + r);
+      shape.lineTo(len, w - r);
+      shape.quadraticCurveTo(len, w, len - r, w);
+      shape.lineTo(0.0, w);
+      shape.closePath();
+      break;
+    }
+
     case 'leaf': {
       // Sculptural tropical palm leaf blade
       shape.moveTo(0.0, -0.032);

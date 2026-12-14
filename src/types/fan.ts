@@ -1,6 +1,6 @@
 export type BladeCount = 2 | 3 | 4 | 5 | 6;
 
-export type BladeShape = 'classic' | 'modern' | 'leaf' | 'propeller' | 'paddle';
+export type BladeShape = 'classic' | 'modern' | 'rectangular' | 'leaf' | 'propeller' | 'paddle';
 
 export type FanDirection = 'summer' | 'winter';
 
@@ -26,6 +26,7 @@ export interface FanConfig {
   bodyFinish: BodyFinish;
   bodyStyle: BodyStyle;
   showPullChains: boolean;
+  showCenterLogo: boolean;
   downrodLength: number; // 0.18 to 1.15 meters
   lightOn: boolean;
   lightShape: LightShape;
@@ -50,6 +51,7 @@ export const INITIAL_FAN_CONFIG: FanConfig = {
   bodyFinish: 'warm-brass',
   bodyStyle: 'classic',
   showPullChains: true,
+  showCenterLogo: false,
   downrodLength: 0.42,
   lightOn: true,
   lightShape: 'dome',

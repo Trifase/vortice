@@ -70,6 +70,12 @@ function BladeShapeIcon({ shape }: { shape: BladeShape }) {
           />
         </svg>
       );
+    case 'rectangular':
+      return (
+        <svg viewBox="0 0 64 28" className="shape-svg" aria-hidden="true">
+          <rect x="6" y="7" width="52" height="14" rx="2.5" fill="currentColor" />
+        </svg>
+      );
     case 'leaf':
       return (
         <svg viewBox="0 0 64 28" className="shape-svg" aria-hidden="true">
@@ -104,6 +110,7 @@ const BLADE_COUNTS: BladeCount[] = [2, 3, 4, 5, 6];
 const BLADE_SHAPES: { id: BladeShape; label: string }[] = [
   { id: 'classic', label: 'Classica' },
   { id: 'modern', label: 'Moderna' },
+  { id: 'rectangular', label: 'Rettangolare' },
   { id: 'leaf', label: 'Foglia' },
   { id: 'propeller', label: 'Elica' },
   { id: 'paddle', label: 'Paletta' },
@@ -594,6 +601,16 @@ export function ControlDock({
                         />
                       )}
                     </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`logo-toggle-btn ${config.showCenterLogo ? 'is-active' : ''}`}
+                    onClick={() => onUpdate('showCenterLogo', !config.showCenterLogo)}
+                    aria-label={config.showCenterLogo ? 'Rimuovi logo Vortice' : 'Metti logo Vortice'}
+                    title={config.showCenterLogo ? 'Logo Vortice ON' : 'Logo Vortice OFF'}
+                  >
+                    <img src="/vortice-logo.jpg" alt="Vortice" className="logo-thumb" />
                   </button>
                 </div>
               </div>
